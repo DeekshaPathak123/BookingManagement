@@ -1,105 +1,3 @@
-//package com.example.booking.service;
-//
-//import com.example.booking.dto.CreateOfferingRequest;
-//import com.example.booking.dto.OfferingDTO;
-//import com.example.booking.dto.SessionDTO;
-//import com.example.booking.entity.Booking;
-//import com.example.booking.entity.Offering;
-//import com.example.booking.entity.Session;
-//import com.example.booking.repository.BookingRepository;
-//import com.example.booking.repository.OfferingRepository;
-//import com.example.booking.repository.SessionRepository;
-//import com.example.booking.util.TimezoneUtil;
-//import org.springframework.stereotype.Service;
-//
-//import java.util.List;
-//import java.util.stream.Collectors;
-//
-//@Service
-//public class OfferingService {
-//
-//    private final OfferingRepository offeringRepository;
-//    private final SessionRepository sessionRepository;
-//    private final BookingRepository bookingRepository;
-//
-//    public OfferingService(OfferingRepository offeringRepository, SessionRepository sessionRepository, BookingRepository bookingRepository) {
-//        this.offeringRepository = offeringRepository;
-//        this.sessionRepository = sessionRepository;
-//        this.bookingRepository = bookingRepository;
-//    }
-//
-//    public Offering createOffering(CreateOfferingRequest request) {
-//        Offering offering = new Offering();
-//        offering.setCourseId(request.getCourseId());
-//        offering.setTeacherId(request.getTeacherId());
-//        offering.setName(request.getName());
-//        offering.setTimezone(request.getTimezone());
-//
-//        return offeringRepository.save(offering);
-//    }
-//
-//    public List<Offering> getTeacherOfferings(Long teacherId) {
-//        return offeringRepository.findByTeacherId(teacherId);
-//    }
-//
-//    public List<Offering> getAllOfferings() {
-//        return offeringRepository.findAll();
-//    }
-//
-//    public OfferingDTO getOfferingWithConvertedTimezone(Long offeringId, String parentTimezone, Long parentId) {
-//        Offering offering = offeringRepository.findById(offeringId)
-//                .orElse(null);
-//        
-//        if (offering == null) {
-//            return null;
-//        }
-//
-//        OfferingDTO dto = new OfferingDTO();
-//        dto.setId(offering.getId());
-//        dto.setCourseId(offering.getCourseId());
-//        dto.setTeacherId(offering.getTeacherId());
-//        dto.setName(offering.getName());
-//        dto.setTimezone(offering.getTimezone());
-//
-//        // Check if already booked
-//        List<Booking> bookings = bookingRepository.findByParentId(parentId);
-//        boolean isBooked = bookings.stream()
-//                .anyMatch(b -> b.getOfferingId().equals(offeringId));
-//        dto.setIsBooked(isBooked);
-//
-//        // Get sessions and convert to parent's timezone
-//        List<Session> sessions = sessionRepository.findByOfferingId(offeringId);
-//        List<SessionDTO> sessionDTOs = sessions.stream()
-//                .map(session -> {
-//                    SessionDTO sessionDTO = new SessionDTO();
-//                    sessionDTO.setId(session.getId());
-//                    sessionDTO.setOfferingId(session.getOfferingId());
-//                    sessionDTO.setStartTime(session.getStartTime());
-//                    sessionDTO.setEndTime(session.getEndTime());
-//                    
-//                    // Convert to parent's timezone
-//                    sessionDTO.setStartTimeInTimezone(
-//                        TimezoneUtil.formatDateInTimezone(session.getStartTime(), parentTimezone)
-//                    );
-//                    sessionDTO.setEndTimeInTimezone(
-//                        TimezoneUtil.formatDateInTimezone(session.getEndTime(), parentTimezone)
-//                    );
-//                    
-//                    return sessionDTO;
-//                })
-//                .collect(Collectors.toList());
-//
-//        dto.setSessions(sessionDTOs);
-//        return dto;
-//    }
-//
-//    public List<OfferingDTO> getAllOfferingsWithConvertedTimezone(String parentTimezone, Long parentId) {
-//        List<Offering> offerings = getAllOfferings();
-//        return offerings.stream()
-//                .map(offering -> getOfferingWithConvertedTimezone(offering.getId(), parentTimezone, parentId))
-//                .collect(Collectors.toList());
-//    }
-//}
 package com.example.booking.service;
 
 import com.example.booking.dto.CreateOfferingRequest;
@@ -116,6 +14,7 @@ import com.example.booking.repository.SessionRepository;
 import com.example.booking.util.TimezoneUtil;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -123,25 +22,32 @@ import java.util.stream.Collectors;
 public class OfferingService {
 
     private final OfferingRepository offeringRepository;
+    private final CourseRepository courseRepository;
     private final SessionRepository sessionRepository;
     private final BookingRepository bookingRepository;
-    private final CourseRepository courseRepository;
 
     public OfferingService(OfferingRepository offeringRepository,
+                           CourseRepository courseRepository,
                            SessionRepository sessionRepository,
-                           BookingRepository bookingRepository,
-                           CourseRepository courseRepository) {
+                           BookingRepository bookingRepository) {
+
         this.offeringRepository = offeringRepository;
+        this.courseRepository = courseRepository;
         this.sessionRepository = sessionRepository;
         this.bookingRepository = bookingRepository;
-        this.courseRepository = courseRepository;
     }
 
     // ---------------- CREATE OFFERING ----------------
     public Offering createOffering(CreateOfferingRequest request) {
 
+        if (request.getCourseId() == null) {
+            throw new RuntimeException("courseId is required");
+        }
+
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new RuntimeException(
+                        "Course not found with id: " + request.getCourseId()
+                ));
 
         Offering offering = new Offering();
         offering.setCourse(course);
@@ -152,23 +58,38 @@ public class OfferingService {
         return offeringRepository.save(offering);
     }
 
+    // ---------------- GET ALL OFFERINGS ----------------
+    public List<Offering> getAllOfferings() {
+        return offeringRepository.findAll();
+    }
+
+    // ---------------- GET BY ID ----------------
+    public Offering getOfferingById(Long id) {
+        return offeringRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Offering not found"));
+    }
+
     // ---------------- TEACHER OFFERINGS ----------------
     public List<Offering> getTeacherOfferings(Long teacherId) {
         return offeringRepository.findByTeacherId(teacherId);
     }
 
-    // ---------------- ALL OFFERINGS ----------------
-    public List<Offering> getAllOfferings() {
-        return offeringRepository.findAll();
+    // ---------------- DELETE OFFERING ----------------
+    public void deleteOffering(Long id) {
+        offeringRepository.deleteById(id);
     }
 
-    // ---------------- SINGLE OFFERING (TIMEZONE CONVERSION) ----------------
+    // ---------------- SINGLE OFFERING WITH TIMEZONE ----------------
     public OfferingDTO getOfferingWithConvertedTimezone(Long offeringId,
                                                          String parentTimezone,
                                                          Long parentId) {
 
         Offering offering = offeringRepository.findById(offeringId)
                 .orElseThrow(() -> new RuntimeException("Offering not found"));
+
+        String timezone = (parentTimezone == null || parentTimezone.isEmpty())
+                ? "UTC"
+                : parentTimezone;
 
         OfferingDTO dto = new OfferingDTO();
         dto.setId(offering.getId());
@@ -177,34 +98,40 @@ public class OfferingService {
         dto.setName(offering.getName());
         dto.setTimezone(offering.getTimezone());
 
-        // ---------------- CHECK BOOKING ----------------
+        // ---------------- BOOKING CHECK ----------------
         List<Booking> bookings = bookingRepository.findByParentId(parentId);
+        if (bookings == null) bookings = new ArrayList<>();
 
         boolean isBooked = bookings.stream()
                 .anyMatch(b -> b.getOfferingId().equals(offeringId));
 
         dto.setIsBooked(isBooked);
 
-        // ---------------- SESSIONS + TIMEZONE CONVERSION ----------------
+        // ---------------- SESSIONS ----------------
         List<Session> sessions = sessionRepository.findByOfferingId(offeringId);
+        if (sessions == null) sessions = new ArrayList<>();
 
         List<SessionDTO> sessionDTOs = sessions.stream()
                 .map(session -> {
-                    SessionDTO sessionDTO = new SessionDTO();
-                    sessionDTO.setId(session.getId());
-                    sessionDTO.setOfferingId(session.getOfferingId());
-                    sessionDTO.setStartTime(session.getStartTime());
-                    sessionDTO.setEndTime(session.getEndTime());
+                    SessionDTO s = new SessionDTO();
+                    s.setId(session.getId());
+                    s.setOfferingId(session.getOfferingId());
+                    s.setStartTime(session.getStartTime());
+                    s.setEndTime(session.getEndTime());
 
-                    sessionDTO.setStartTimeInTimezone(
-                            TimezoneUtil.formatDateInTimezone(session.getStartTime(), parentTimezone)
-                    );
+                    try {
+                        s.setStartTimeInTimezone(
+                                TimezoneUtil.formatDateInTimezone(session.getStartTime(), timezone)
+                        );
+                        s.setEndTimeInTimezone(
+                                TimezoneUtil.formatDateInTimezone(session.getEndTime(), timezone)
+                        );
+                    } catch (Exception e) {
+                        s.setStartTimeInTimezone("INVALID TIMEZONE");
+                        s.setEndTimeInTimezone("INVALID TIMEZONE");
+                    }
 
-                    sessionDTO.setEndTimeInTimezone(
-                            TimezoneUtil.formatDateInTimezone(session.getEndTime(), parentTimezone)
-                    );
-
-                    return sessionDTO;
+                    return s;
                 })
                 .collect(Collectors.toList());
 
@@ -217,13 +144,24 @@ public class OfferingService {
     public List<OfferingDTO> getAllOfferingsWithConvertedTimezone(String parentTimezone,
                                                                    Long parentId) {
 
+        String timezone = (parentTimezone == null || parentTimezone.isEmpty())
+                ? "UTC"
+                : parentTimezone;
+
         return offeringRepository.findAll()
                 .stream()
-                .map(offering -> getOfferingWithConvertedTimezone(
-                        offering.getId(),
-                        parentTimezone,
-                        parentId
-                ))
+                .map(o -> {
+                    try {
+                        return getOfferingWithConvertedTimezone(
+                                o.getId(),
+                                timezone,
+                                parentId
+                        );
+                    } catch (Exception e) {
+                        return null;
+                    }
+                })
+                .filter(o -> o != null)
                 .collect(Collectors.toList());
     }
 }

@@ -1,37 +1,29 @@
 package com.example.booking.controller;
 
-import com.example.booking.dto.CreateCourseRequest;
 import com.example.booking.entity.Course;
-import com.example.booking.service.CourseService;
-import jakarta.validation.Valid;
+import com.example.booking.repository.CourseRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/courses")
+@CrossOrigin(origins = "*")
 public class CourseController {
 
-    private final CourseService courseService;
+    private final CourseRepository courseRepository;
 
-    public CourseController(
-            CourseService courseService) {
-
-        this.courseService = courseService;
+    public CourseController(CourseRepository courseRepository) {
+        this.courseRepository = courseRepository;
     }
 
     @PostMapping
-    public Course createCourse(
-            @Valid
-            @RequestBody CreateCourseRequest request) {
-
-        return courseService.createCourse(
-                request);
+    public Course createCourse(@RequestBody Course course) {
+        return courseRepository.save(course);
     }
 
     @GetMapping
-    public List<Course> getCourses() {
-
-        return courseService.getAllCourses();
+    public List<Course> getAllCourses() {
+        return courseRepository.findAll();
     }
 }
