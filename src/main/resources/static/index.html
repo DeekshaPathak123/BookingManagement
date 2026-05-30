@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Class Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <nav class="navbar">
+                <div class="nav-brand">🎓 Class Booking</div>
+                <div class="nav-links">
+                    <span id="userDisplay" class="user-display"></span>
+                    <button id="logoutBtn" class="btn-logout" onclick="logout()" style="display:none;">Logout</button>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Auth Section -->
+            <div id="authSection" class="auth-container">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="showTab('login')">Login</button>
+                    <button class="tab-btn" onclick="showTab('register')">Register</button>
+                </div>
+
+                <div id="login" class="tab-content active">
+                    <h2>Login</h2>
+                    <form onsubmit="handleLogin(event)">
+                        <input type="email" id="loginEmail" placeholder="Email" required>
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                        <button type="submit" class="btn-primary">Login</button>
+                        <div id="loginError" class="error-msg"></div>
+                    </form>
+                </div>
+
+                <div id="register" class="tab-content">
+                    <h2>Register</h2>
+                    <form onsubmit="handleRegister(event)">
+                        <input type="text" id="registerName" placeholder="Name" required>
+                        <input type="email" id="registerEmail" placeholder="Email" required>
+                        <input type="password" id="registerPassword" placeholder="Password" required>
+                        <select id="registerRole" required>
+                            <option value="">Select Role</option>
+                            <option value="TEACHER">Teacher</option>
+                            <option value="PARENT">Parent</option>
+                        </select>
+                        <select id="registerTimezone" required>
+                            <option value="">Select Timezone</option>
+                            <option value="America/New_York">America/New_York (EST)</option>
+                            <option value="America/Chicago">America/Chicago (CST)</option>
+                            <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
+                            <option value="Europe/London">Europe/London (GMT)</option>
+                            <option value="Europe/Paris">Europe/Paris (CET)</option>
+                            <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
+                            <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                            <option value="Australia/Sydney">Australia/Sydney (AEDT)</option>
+                        </select>
+                        <button type="submit" class="btn-primary">Register</button>
+                        <div id="registerError" class="error-msg"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Teacher Dashboard -->
+            <div id="teacherDashboard" class="dashboard" style="display:none;">
+                <h2>Teacher Dashboard</h2>
+                
+                <div class="dashboard-section">
+                    <h3>Create New Offering</h3>
+                    <form onsubmit="handleCreateOffering(event)">
+                        <input type="number" id="courseId" placeholder="Course ID" required>
+                        <input type="text" id="offeringName" placeholder="Offering Name" required>
+                        <select id="offeringTimezone" required>
+                            <option value="">Select Timezone</option>
+                            <option value="America/New_York">America/New_York (EST)</option>
+                            <option value="America/Chicago">America/Chicago (CST)</option>
+                            <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
+                            <option value="Europe/London">Europe/London (GMT)</option>
+                            <option value="Europe/Paris">Europe/Paris (CET)</option>
+                            <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
+                            <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                            <option value="Australia/Sydney">Australia/Sydney (AEDT)</option>
+                        </select>
+                        <button type="submit" class="btn-primary">Create Offering</button>
+                    </form>
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>Add Sessions</h3>
+                    <form onsubmit="handleAddSession(event)">
+                        <input type="number" id="sessionOfferingId" placeholder="Offering ID" required>
+                        <input type="datetime-local" id="sessionStart" placeholder="Start Time (UTC)" required>
+                        <input type="datetime-local" id="sessionEnd" placeholder="End Time (UTC)" required>
+                        <button type="submit" class="btn-primary">Add Session</button>
+                    </form>
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>Your Offerings</h3>
+                    <div id="teacherOfferingslist"></div>
+                </div>
+            </div>
+
+            <!-- Parent Dashboard -->
+            <div id="parentDashboard" class="dashboard" style="display:none;">
+                <h2>Parent Dashboard</h2>
+
+                <div class="dashboard-section">
+                    <h3>Available Offerings</h3>
+                    <div id="offeringsList"></div>
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>Your Bookings</h3>
+                    <div id="bookingsList"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

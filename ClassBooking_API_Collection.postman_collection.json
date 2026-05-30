@@ -1,0 +1,283 @@
+{
+  "info": {
+    "name": "Class Booking System API",
+    "description": "Global Class Offering Booking System API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"securePassword123\",\n  \"role\": \"TEACHER\",\n  \"timezone\": \"America/New_York\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/auth/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"securePassword123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teacher - Create Offering",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courseId\": 1,\n  \"teacherId\": 1,\n  \"name\": \"Python Coding - Saturday Batch\",\n  \"timezone\": \"America/New_York\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/offerings",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["offerings"]
+        }
+      }
+    },
+    {
+      "name": "Teacher - Add Session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"offeringId\": 1,\n  \"startTime\": \"2024-06-15T22:00:00Z\",\n  \"endTime\": \"2024-06-15T23:00:00Z\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/sessions",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["sessions"]
+        }
+      }
+    },
+    {
+      "name": "Teacher - Get My Offerings",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/offerings/teacher/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["offerings", "teacher", "1"]
+        }
+      }
+    },
+    {
+      "name": "Parent - Get Available Offerings",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/offerings/available?parentTimezone=Asia/Kolkata&parentId=2",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["offerings", "available"],
+          "query": [
+            {
+              "key": "parentTimezone",
+              "value": "Asia/Kolkata"
+            },
+            {
+              "key": "parentId",
+              "value": "2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Parent - Get Offering Details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/offerings/1/details?parentTimezone=Asia/Kolkata&parentId=2",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["offerings", "1", "details"],
+          "query": [
+            {
+              "key": "parentTimezone",
+              "value": "Asia/Kolkata"
+            },
+            {
+              "key": "parentId",
+              "value": "2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Parent - Book Offering",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"parentId\": 2,\n  \"offeringId\": 1\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/bookings",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["bookings"]
+        }
+      }
+    },
+    {
+      "name": "Parent - Get My Bookings",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/bookings/parent/2",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["bookings", "parent", "2"]
+        }
+      }
+    },
+    {
+      "name": "Get All Sessions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/sessions/offering/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["sessions", "offering", "1"]
+        }
+      }
+    },
+    {
+      "name": "Test Conflict Detection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_JWT_TOKEN_HERE"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"parentId\": 2,\n  \"offeringId\": 2\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/bookings",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["bookings"]
+        }
+      }
+    }
+  ]
+}
